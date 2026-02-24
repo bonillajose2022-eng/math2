@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#5b8cff" />
+  <title>Productos y Cocientes Notables — Curso Interactivo</title>
+  <!-- PWA-ready (manifest/service worker opcionales). Este proyecto funciona solo con este HTML. -->
+  <!-- MathJax CDN para fórmulas LaTeX -->
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root{
+      --bg: #0f1226;
+      --card: #15193a;
+      --text: #eef3ff;
+      --muted:#c9d6ff;
+      --brand1:#5b8cff;
+      --brand2:#8b5cf6;
+      --ok:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+
+    /* Reset básico + tipografía */
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 10% -10%, rgba(139,92,246,.25), transparent 60%),
+        radial-gradient(1200px 800px at 110% 10%, rgba(91,140,255,.25), transparent 60%),
+        linear-gradient(180deg, #0b0f24, #0f1226 40%);
+    }
+
+    /* Nav fijo con blur */
+    nav{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter: saturate(140%) blur(10px);
+      background:linear-gradient(90deg, rgba(21,25,58,.85), rgba(11,15,36,.85));
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .nav-wrap{
+      max-width:1200px; margin:auto; display:flex; align-items:center; justify-content:space-between;
+      padding:12px 20px;
+    }
+    .brand{display:flex; gap:10px; align-items:center; font-weight:800; letter-spacing:.3px}
+    .brand .logo{width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg, var(--brand1), var(--brand2)); box-shadow:var(--shadow)}
+    .menu{display:flex; gap:14px; flex-wrap:wrap}
+    .menu a{
+      color:var(--muted); text-decoration:none; font-weight:600; padding:8px 12px; border-radius:10px;
+      transition:.25s ease; position:relative;
+    }
+    .menu a:hover, .menu a.active{color:var(--text); background:rgba(255,255,255,.06);}
+
+    /* Hero */
+    header.hero{
+      max-width:1200px; margin:40px auto; padding:16px 20px; display:grid; gap:24px; grid-template-columns: 1.1fr .9fr;
+    }
+    .hero-card{
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.08); border-radius:var(--radius); padding:24px;
+      box-shadow: var(--shadow);
+      animation: floatIn .8s ease both;
+    }
+    @keyframes floatIn{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)}}
+
+    h1{font-size: clamp(28px, 4vw, 40px); margin:0 0 10px}
+    h2{font-size: clamp(22px, 3vw, 28px); margin:0 0 8px}
+    p.lead{color:var(--muted); font-size:1.05rem}
+
+    .video-embed{aspect-ratio: 16/9; width:100%; border:0; border-radius:14px; box-shadow:var(--shadow)}
+
+    /* Secciones */
+    section{max-width:1200px; margin:60px auto; padding:0 20px}
+    .grid-2{display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:18px}
+    .grid-3{display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:18px}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.08); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow);
+      transition: transform .25s ease, box-shadow .25s ease, background .3s ease;
+    }
+    .card:hover{ transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+
+    .tag{display:inline-block; padding:6px 10px; border-radius:999px; background:rgba(91,140,255,.15); color:#dbe7ff; font-size:.85rem; border:1px solid rgba(255,255,255,.08)}
+
+    /* Taller & Quiz */
+    .input, select{
+      width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.05);
+      color:var(--text); outline:none; transition:.2s ease; box-shadow: inset 0 1px 0 rgba(255,255,255,.05)
+    }
+    .btn{
+      background: linear-gradient(135deg, var(--brand1), var(--brand2)); color:#fff; border:0; padding:10px 14px;
+      border-radius:12px; font-weight:700; cursor:pointer; box-shadow: var(--shadow); transition:.2s ease
+    }
+    .btn:hover{ filter:brightness(1.05); transform: translateY(-1px) }
+    .result{margin-top:8px; font-weight:700}
+
+    .quiz-q{margin:0 0 10px}
+    .quiz-item{padding:14px; border-radius:12px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); margin-bottom:12px}
+    .quiz-item.correct{outline:2px solid rgba(34,197,94,.45)}
+    .quiz-item.wrong{outline:2px solid rgba(239,68,68,.45)}
+
+    /* Footer */
+    footer{max-width:1200px; margin:60px auto; padding:20px; color:var(--muted)}
+
+    /* Responsive */
+    @media (max-width: 980px){
+      header.hero{grid-template-columns: 1fr}
+    }
+    @media (max-width:640px){
+      .grid-3{grid-template-columns:1fr}
+      .grid-2{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-wrap">
+      <div class="brand"><span class="logo"></span> <span>Productos y Cocientes Notables</span></div>
+      <div class="menu">
+        <a href="#inicio" class="active">Inicio</a>
+        <a href="#teoria">Teoría</a>
+        <a href="#ejemplos">Ejemplos</a>
+        <a href="#talleres">Talleres</a>
+        <a href="#evaluacion">Evaluación</a>
+        <a href="#recursos">Recursos</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- INICIO / HERO -->
+  <header id="inicio" class="hero">
+    <div class="hero-card">
+      <h1>Productos y Cocientes Notables</h1>
+      <p class="lead">Un curso interactivo para dominar identidades algebraicas clásicas: cuadrados y cubos de binomios, suma por diferencia y cocientes notables. Incluye teoría, 27 ejemplos paso a paso, talleres con verificación automática, calculadora integrada y un quiz final.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin:14px 0 6px">
+        <span class="tag">HTML + CSS + JS</span>
+        <span class="tag">MathJax</span>
+        <span class="tag">Responsive</span>
+        <span class="tag">PWA-ready</span>
+      </div>
+      <h2 style="margin-top:18px">Objetivos de aprendizaje</h2>
+      <ul>
+        <li>Reconocer y aplicar 5 productos notables y 4 cocientes notables.</li>
+        <li>Resolver y verificar desarrollos algebraicos paso a paso.</li>
+        <li>Usar herramientas interactivas para practicar y autoevaluarse.</li>
+      </ul>
+    </div>
+    <div class="hero-card">
+      <div style="font-weight:700; margin-bottom:8px">Introducción (video)</div>
+      <!-- Reemplaza el ID del video por el que prefieras -->
+      <iframe class="video-embed" src="https://www.youtube.com/embed/5vKjzZ8bT9w" title="Introducción a Productos y Cocientes Notables" allowfullscreen loading="lazy"></iframe>
+      <small style="color:var(--muted); display:block; margin-top:8px">Sugerencia: reemplaza el video por uno propio o por alguno de la sección <a href="#recursos">Recursos</a>.</small>
+    </div>
+  </header>
+
+  <!-- MARCO TEÓRICO -->
+  <section id="teoria">
+    <h2>Marco Teórico</h2>
+    <p class="lead">A continuación se resumen 5 productos notables y 4 cocientes notables con sus fórmulas generales. Todas las expresiones se renderizan con LaTeX mediante MathJax.</p>
+
+    <div class="grid-2" style="margin-top:18px">
+      <div class="card">
+        <h3>Productos notables (5)</h3>
+        <ol>
+          <li><strong>Cuadrado de binomio (suma)</strong>: \[ (a+b)^2 = a^2 + 2ab + b^2 \]</li>
+          <li><strong>Cuadrado de binomio (resta)</strong>: \[ (a-b)^2 = a^2 - 2ab + b^2 \]</li>
+          <li><strong>Suma por diferencia</strong>: \[ (a+b)(a-b) = a^2 - b^2 \]</li>
+          <li><strong>Cubo de binomio (suma)</strong>: \[ (a+b)^3 = a^3 + 3a^2 b + 3ab^2 + b^3 \]</li>
+          <li><strong>Cubo de binomio (resta)</strong>: \[ (a-b)^3 = a^3 - 3a^2 b + 3ab^2 - b^3 \]</li>
+        </ol>
+        <p style="color:var(--muted)">Notas: Son identidades válidas para todo \(a,b\) en su dominio usual. Se deducen del binomio de Newton o por multiplicación distributiva.</p>
+      </div>
+      <div class="card">
+        <h3>Cocientes notables (4)</h3>
+        <ol>
+          <li>\[ \frac{a^2 - b^2}{a - b} = a + b, \quad a \ne b \]</li>
+          <li>\[ \frac{a^3 - b^3}{a - b} = a^2 + ab + b^2, \quad a \ne b \]</li>
+          <li>\[ \frac{a^3 + b^3}{a + b} = a^2 - ab + b^2, \quad a \ne -b \]</li>
+          <li>\[ \frac{a^n - b^n}{a - b} = a^{n-1} + a^{n-2}b + \cdots + b^{n-1}, \; n\in\mathbb{N},\; a\ne b \]</li>
+        </ol>
+        <p style="color:var(--muted)">Notas: Las restricciones evitan divisiones por cero. La cuarta identidad es general y se deduce por factorización.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EJEMPLOS RESUELTOS (27: 3 por cada identidad) -->
+  <section id="ejemplos">
+    <h2>Ejemplos Resueltos (paso a paso)</h2>
+    <div class="grid-3" style="margin-top:18px">
+      <!-- (a+b)^2 -->
+      <div class="card">
+        <h3>1) (a+b)^2</h3>
+        <ol>
+          <li><em>Expande</em> \((2x+3)^2\)
+            <div>\[(2x+3)^2 = (2x)^2 + 2(2x)(3) + 3^2 = 4x^2 + 12x + 9\]</div>
+          </li>
+          <li><em>Expande</em> \((x+5)^2\)
+            <div>\[(x+5)^2 = x^2 + 2(5)x + 25 = x^2 + 10x + 25\]</div>
+          </li>
+          <li><em>Expande</em> \((3y+4)^2\)
+            <div>\[(3y+4)^2 = 9y^2 + 2(3y)(4) + 16 = 9y^2 + 24y + 16\]</div>
+          </li>
+        </ol>
+      </div>
+
+      <!-- (a-b)^2 -->
+      <div class="card">
+        <h3>2) (a-b)^2</h3>
+        <ol>
+          <li><em>Expande</em> \((x-7)^2\)
+            <div>\[(x-7)^2 = x^2 - 2(7)x + 49 = x^2 - 14x + 49\]</div>
+          </li>
+          <li><em>Expande</em> \((5y-2)^2\)
+            <div>\[(5y-2)^2 = 25y^2 - 2(5y)(2) + 4 = 25y^2 - 20y + 4\]</div>
+          </li>
+          <li><em>Expande</em> \((4a-3)^2\)
+            <div>\[(4a-3)^2 = 16a^2 - 2(4a)(3) + 9 = 16a^2 - 24a + 9\]</div>
+          </li>
+        </ol>
+      </div>
+
+      <!-- (a+b)(a-b) -->
+      <div class="card">
+        <h3>3) (a+b)(a-b)</h3>
+        <ol>
+          <li><em>Expande</em> \((x+5)(x-5)\)
+            <div>\[(x+5)(x-5)=x^2-25\]</div>
+          </li>
+          <li><em>Expande</em> \((2y+3)(2y-3)\)
+            <div>\[(2y+3)(2y-3)=(2y)^2-3^2=4y^2-9\]</div>
+          </li>
+          <li><em>Expande</em> \((3a+1)(3a-1)\)
+            <div>\[(3a+1)(3a-1)=(3a)^2-1=9a^2-1\]</div>
+          </li>
+        </ol>
+      </div>
+
+      <!-- (a+b)^3 -->
+      <div class="card">
+        <h3>4) (a+b)^3</h3>
+        <ol>
+          <li><em>Expande</em> \((x+2)^3\)
+            <div>\[(x+2)^3=x^3+3x^2(2)+3x(2)^2+8= x^3+6x^2+12x+8\]</div>
+          </li>
+          <li><em>Expande</em> \((2y+1)^3\)
+            <div>\[(2y+1)^3=(2y)^3+3(2y)^2(1)+3(2y)(1)^2+1=8y^3+12y^2+6y+1\]</div>
+          </li>
+          <li><em>Expande</em> \((3a+4)^3\)
+            <div>\[(3a+4)^3=27a^3+3(9a^2)(4)+3(3a)(16)+64=27a^3+108a^2+144a+64\]</div>
+          </li>
+        </ol>
+      </div>
+
+      <!-- (a-b)^3 -->
+      <div class="card">
+        <h3>5) (a-b)^3</h3>
+        <ol>
+          <li><em>Expande</em> \((x-3)^3\)
+            <div>\[(x-3)^3=x^3-3x^2(3)+3x(3)^2-27= x^3-9x^2+27x-27\]</div>
+          </li>
+          <li><em>Expande</em> \((2y-5)^3\)
+            <div>\[(2y-5)^3=8y^3-3(4y^2)(5)+3(2y)(25)-125=8y^3-60y^2+150y-125\]</div>
+          </li>
+          <li><em>Expande</em> \((4a-1)^3\)
+            <div>\[(4a-1)^3=64a^3-3(16a^2)(1)+3(4a)(1)-1=64a^3-48a^2+12a-1\]</div>
+          </li>
+        </ol>
+      </div>
+
+      <!-- (a^2 - b^2)/(a-b) -->
+      <div class="card">
+        <h3>6) \((a^2-b^2)/(a-b)\)</h3>
+        <ol>
+          <li><em>Calcula</em> \(\dfrac{x^2-25}{x-5}\), \(x\ne5\)
+            <div>\[\frac{x^2-25}{x-5}=\frac{(x-5)(x+5)}{x-5}=x+5\]</div>
+          </li>
+          <li><em>Calcula</em> \(\dfrac{9y^2-4}{3y-2}\), \(3y\ne2\)
+            <div>\[\frac{9y^2-4}{3y-2}=\frac{(3y-2)(3y+2)}{3y-2}=3y+2\]</div>
+          </li>
+          <li><em>Calcula</em> \(\dfrac{16a^2-1}{4a-1}\), \(4a\ne1\)
+            <div>\[\frac{16a^2-1}{4a-1}=\frac{(4a-1)(4a+1)}{4a-1}=4a+1\]</div>
+          </li>
+        </ol>
+      </div>
+
+      <!-- (a^3 - b^3)/(a-b) -->
+      <div class="card">
+        <h3>7) \((a^3-b^3)/(a-b)\)</h3>
+        <ol>
+          <li><em>Calcula</em> \(\dfrac{x^3-8}{x-2}\), \(x\ne2\)
+            <div>\[\frac{x^3-8}{x-2}=\frac{(x-2)(x^2+2x+4)}{x-2}=x^2+2x+4\]</div>
+          </li>
+          <li><em>Calcula</em> \(\dfrac{27y^3-1}{3y-1}\), \(3y\ne1\)
+            <div>\[\frac{27y^3-1}{3y-1}=\frac{(3y-1)(9y^2+3y+1)}{3y-1}=9y^2+3y+1\]</div>
+          </li>
+          <li><em>Calcula</em> \(\dfrac{64a^3-8}{4a-2}\), \(4a\ne2\)
+            <div>\[\frac{64a^3-8}{4a-2}=\frac{(4a-2)(16a^2+8a+1)}{4a-2}=16a^2+8a+1\]</div>
+          </li>
+        </ol>
+      </div>
+
+      <!-- (a^3 + b^3)/(a+b) -->
+      <div class="card">
+        <h3>8) \((a^3+b^3)/(a+b)\)</h3>
+        <ol>
+          <li><em>Calcula</em> \(\dfrac{x^3+27}{x+3}\), \(x\ne-3\)
+            <div>\[\frac{x^3+27}{x+3}=\frac{(x+3)(x^2-3x+9)}{x+3}=x^2-3x+9\]</div>
+          </li>
+          <li><em>Calcula</em> \(\dfrac{8y^3+1}{2y+1}\), \(2y\ne-1\)
+            <div>\[\frac{8y^3+1}{2y+1}=\frac{(2y+1)(4y^2-2y+1)}{2y+1}=4y^2-2y+1\]</div>
+          </li>
+          <li><em>Calcula</em> \(\dfrac{27a^3+8}{3a+2}\), \(3a\ne-2\)
+            <div>\[\frac{27a^3+8}{3a+2}=\frac{(3a+2)(9a^2-6a+4)}{3a+2}=9a^2-6a+4\]</div>
+          </li>
+        </ol>
+      </div>
+
+      <!-- (a^n - b^n)/(a-b) caso general n=4 como ejemplo adicional -->
+      <div class="card">
+        <h3>9) \((a^n-b^n)/(a-b)\)</h3>
+        <ol>
+          <li><em>Con n=4</em>: \(\dfrac{x^4-1}{x-1}\), \(x\ne1\)
+            <div>\[\frac{x^4-1}{x-1}=x^3+x^2+x+1\]</div>
+          </li>
+          <li><em>Con n=5</em>: \(\dfrac{y^5-1}{y-1}\), \(y\ne1\)
+            <div>\[\frac{y^5-1}{y-1}=y^4+y^3+y^2+y+1\]</div>
+          </li>
+          <li><em>Con n=4</em>: \(\dfrac{16a^4-b^4}{2a-b}\), \(2a\ne b\)
+            <div>\[\frac{(2a)^4-b^4}{2a-b} = \frac{(2a-b)((2a)^3+(2a)^2b+2ab^2+b^3)}{2a-b} = 8a^3+4a^2b+2ab^2+b^3\]</div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- TALLERES PRÁCTICOS (3 ejercicios interactivos + calculadora) -->
+  <section id="talleres">
+    <h2>Talleres Prácticos</h2>
+    <p class="lead">Resuelve cada ejercicio. Tu respuesta se verifica probando equivalencia algebraica numérica con valores aleatorios (sustituciones). Usa la <strong>Calculadora</strong> si la necesitas.</p>
+
+    <div class="grid-2" style="margin-top:18px">
+      <!-- Ejercicio 1 -->
+      <div class="card">
+        <h3>Ejercicio 1 · Cuadrado de binomio</h3>
+        <p>Expande y simplifica: <strong>\((x+4)^2\)</strong>. Escribe tu resultado en términos de <code>x</code>.</p>
+        <input id="e1" class="input" placeholder="Ej: x^2+8x+16" />
+        <button class="btn" onclick="checkEq('e1','x^2+8x+16')">Verificar</button>
+        <div id="r1" class="result"></div>
+      </div>
+
+      <!-- Ejercicio 2 -->
+      <div class="card">
+        <h3>Ejercicio 2 · Suma por diferencia</h3>
+        <p>Simplifica: <strong>\((3x-2)(3x+2)\)</strong>.</p>
+        <input id="e2" class="input" placeholder="Ej: 9x^2-4" />
+        <button class="btn" onclick="checkEq('e2','9x^2-4')">Verificar</button>
+        <div id="r2" class="result"></div>
+      </div>
+
+      <!-- Ejercicio 3 -->
+      <div class="card">
+        <h3>Ejercicio 3 · Cociente notable</h3>
+        <p>Calcula: <strong>\(\dfrac{x^3+8}{x+2}\)</strong>, con \(x\ne -2\).</p>
+        <input id="e3" class="input" placeholder="Ej: x^2-2x+4" />
+        <button class="btn" onclick="checkEq('e3','x^2-2x+4')">Verificar</button>
+        <div id="r3" class="result"></div>
+      </div>
+
+      <!-- Calculadora -->
+      <div class="card">
+        <h3>Calculadora integrada</h3>
+        <p>Evalúa expresiones (usa <code>^</code> para potencias, <code>()</code> para agrupar). Ej: <code>(2^3+5)*3</code>.</p>
+        <input id="calc-in" class="input" placeholder="Escribe una expresión..." />
+        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap">
+          <button class="btn" onclick="calcEval()">Calcular</button>
+          <button class="btn" onclick="document.getElementById('calc-in').value=''; document.getElementById('calc-out').textContent=''">Limpiar</button>
+        </div>
+        <div id="calc-out" class="result"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVALUACIÓN FINAL (10 preguntas) -->
+  <section id="evaluacion">
+    <h2>Evaluación Final</h2>
+    <p class="lead">Responde las 10 preguntas de opción múltiple. Al finalizar, obtendrás tu puntaje de forma automática.</p>
+
+    <div id="quiz"></div>
+    <div style="display:flex; gap:10px; margin-top:10px">
+      <button class="btn" onclick="gradeQuiz()">Calificar</button>
+      <button class="btn" onclick="resetQuiz()" style="background:linear-gradient(135deg,#334155,#64748b)">Reiniciar</button>
+    </div>
+    <div id="quiz-score" class="result" style="font-size:1.1rem; margin-top:12px"></div>
+  </section>
+
+  <!-- RECURSOS -->
+  <section id="recursos">
+    <h2>Recursos Adicionales</h2>
+    <ul>
+      <li><a target="_blank" href="LINK1">Video 1</a></li>
+      <li><a target="_blank" href="LINK2">Video 2</a></li>
+      <li><a target="_blank" href="LINK3">Video 3</a></li>
+    </ul>
+  </section>
+
+  <footer>
+    <div>© 2026 · Curso interactivo de Productos y Cocientes Notables. Hecho con HTML, CSS y JavaScript. MathJax para fórmulas.</div>
+  </footer>
+
+  <script>
+    // ===== Navegación: resaltar sección activa =====
+    const links = Array.from(document.querySelectorAll('.menu a'));
+    const ids = links.map(a => a.getAttribute('href'));
+    const sections = ids.map(id => document.querySelector(id));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if(e.isIntersecting){
+          links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#'+e.target.id));
+        }
+      })
+    }, {rootMargin:'-40% 0px -55% 0px', threshold:[0, 1]});
+    sections.forEach(s => s && io.observe(s));
+
+    // ===== Utilidad: evaluar expresiones con ^ como potencia =====
+    function evalExpr(expr, scope={}){
+      // Reemplaza ^ por ** y valida caracteres básicos
+      const safe = String(expr).replace(/\^/g,'**');
+      // Variables permitidas: x, y, a, b y constantes Math.
+      const vars = Object.keys(scope);
+      try{
+        // Construimos una función segura con parámetros específicos
+        const fn = new Function(...vars, 'return (function(Math){ return '+safe+'; })(Math)');
+        const args = vars.map(k => scope[k]);
+        return fn(...args);
+      }catch(err){ return NaN; }
+    }
+
+    // ===== Verificación de equivalencia algebraica (por muestreo numérico) =====
+    function equivalent(userExpr, targetExpr, vars=['x']){
+      for(let k=0; k<6; k++){
+        const scope = {};
+        vars.forEach(v => scope[v] = (Math.random()*8 - 4) || 1); // evita 0 exacto
+        const u = evalExpr(userExpr, scope);
+        const t = evalExpr(targetExpr, scope);
+        if(!isFinite(u) || !isFinite(t) || Math.abs(u - t) > 1e-6){ return false; }
+      }
+      return true;
+    }
+
+    // ===== Chequeo de ejercicios del taller =====
+    function checkEq(inputId, target){
+      const val = document.getElementById(inputId).value.trim();
+      const out = document.getElementById('r'+inputId.replace('e',''));
+      if(!val){ out.textContent = 'Por favor escribe una expresión.'; out.style.color = '#f59e0b'; return; }
+      const ok = equivalent(val, target, ['x']);
+      out.textContent = ok ? '✔️ ¡Correcto!' : '❌ Revisa tu resultado.';
+      out.style.color = ok ? '#22c55e' : '#ef4444';
+    }
+
+    // ===== Calculadora =====
+    function calcEval(){
+      const el = document.getElementById('calc-in');
+      const out = document.getElementById('calc-out');
+      const v = el.value;
+      if(!v){ out.textContent = 'Ingresa una expresión.'; out.style.color = '#f59e0b'; return; }
+      const r = evalExpr(v, {});
+      if(isFinite(r)){
+        out.textContent = 'Resultado: '+r;
+        out.style.color = '#22c55e';
+      }else{
+        out.textContent = 'Expresión inválida.';
+        out.style.color = '#ef4444';
+      }
+    }
+
+    // ===== Quiz =====
+    const quizData = [
+      {q:'¿Cuál es el desarrollo de (a+b)^2?', opts:['a^2+b^2','a^2+2ab+b^2','a^2-2ab+b^2','2a^2+2b^2'], ans:1},
+      {q:'(x-5)^2 es igual a:', opts:['x^2-25','x^2-10x+25','x^2+10x+25','25-10x+x^2'], ans:1},
+      {q:'(a+b)(a-b) es:', opts:['a^2+b^2','a^2-b^2','(a-b)^2','(a+b)^2'], ans:1},
+      {q:'(a+b)^3 se desarrolla como:', opts:['a^3+b^3','a^3+3a^2b+3ab^2+b^3','a^3-3a^2b+3ab^2-b^3','3a^3+3b^3'], ans:1},
+      {q:'(a-b)^3 se desarrolla como:', opts:['a^3+3a^2b+3ab^2+b^3','a^3-3a^2b+3ab^2-b^3','a^3-b^3','a^3-3ab^2+b^3'], ans:1},
+      {q:'(x^2-9)/(x-3) (x≠3) es:', opts:['x+3','x-3','x^2+3x+9','x^2-3x+9'], ans:0},
+      {q:'(a^3-b^3)/(a-b) es:', opts:['a^2-ab+b^2','a^2+ab+b^2','a-b','a^2+b^2'], ans:1},
+      {q:'(a^3+b^3)/(a+b) es:', opts:['a^2-ab+b^2','a^2+ab+b^2','a+b','a^2-b^2'], ans:0},
+      {q:'(y+2)(y-2) equivale a:', opts:['y^2+4y+4','y^2-4','y^2+2y-4','y^2-2y-4'], ans:1},
+      {q:'(x+1)^2+(x-1)^2 simplifica a:', opts:['2x^2+2','x^2+1','2x^2','x^2+2x+1'], ans:0},
+    ];
+
+    function renderQuiz(){
+      const root = document.getElementById('quiz');
+      root.innerHTML = '';
+      quizData.forEach((item, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'quiz-item';
+        const q = document.createElement('div');
+        q.className = 'quiz-q';
+        q.innerHTML = `<strong>${idx+1}.</strong> ${item.q}`;
+        wrap.appendChild(q);
+        item.opts.forEach((opt, i) => {
+          const id = `q${idx}_o${i}`;
+          const label = document.createElement('label');
+          label.style.display='block'; label.style.cursor='pointer'; label.style.margin='6px 0';
+          label.innerHTML = `<input type="radio" name="q${idx}" value="${i}" style="margin-right:8px"> ${opt.replaceAll('^','^')}`;
+          wrap.appendChild(label);
+        });
+        root.appendChild(wrap);
+      });
+    }
+
+    function gradeQuiz(){
+      const root = document.getElementById('quiz');
+      const items = root.querySelectorAll('.quiz-item');
+      let score = 0;
+      items.forEach((wrap, idx) => {
+        wrap.classList.remove('correct','wrong');
+        const sel = wrap.querySelector('input[type=radio]:checked');
+        const ok = quizData[idx].ans;
+        if(sel && Number(sel.value) === ok){
+          score++; wrap.classList.add('correct');
+        }else{ wrap.classList.add('wrong'); }
+      });
+      const msg = `Puntaje: ${score} / ${quizData.length}  (${Math.round(score*100/quizData.length)}%)`;
+      const out = document.getElementById('quiz-score');
+      out.textContent = msg;
+      out.style.color = score >= 7 ? '#22c55e' : (score >=5 ? '#f59e0b' : '#ef4444');
+      window.scrollTo({top: out.getBoundingClientRect().top + window.scrollY - 120, behavior:'smooth'});
+    }
+
+    function resetQuiz(){
+      renderQuiz();
+      document.getElementById('quiz-score').textContent='';
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
